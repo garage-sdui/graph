@@ -16,3 +16,25 @@ export const PEOPLE: Person[] = [
 
 /** What a team's command line signs in as. */
 export const TEAMS: Record<string, { ns: string }> = { 'team-vehicles': { ns: 'vehicles,drivers' }, 'team-upkeep': { ns: 'upkeep' }, 'team-platform': { ns: '*' } };
+
+/**
+ * A real identity provider decides who may do what; this stand-in is told by the stack. A domain repo lists
+ * what each role of person may do in its own area in deploy/permissions.json, and the stack passes them all on
+ * here as GARAGE_EXTRA_PERMISSIONS, for example {"manager":["parts:read"],"driver":["parts:read"]}.
+ */
+export function applyExtraPermissions(people: Person[], raw = process.env.GARAGE_EXTRA_PERMISSIONS): Person[] {
+  if (!raw) return people;
+  let extra: Record<string, unknown>;
+  try {
+    extra = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    console.error('GARAGE_EXTRA_PERMISSIONS is not JSON: ignored.');
+    return people;
+  }
+  for (const person of people) {
+    const more = extra[person.role];
+    if (Array.isArray(more)) person.permissions = [...new Set([...person.permissions, ...more.filter((p): p is string => typeof p === 'string')])];
+  }
+  return people;
+}
+applyExtraPermissions(PEOPLE);

@@ -1,0 +1,24 @@
+# Build and test the gateway, the subgraph registry, the identity stand-in and the flags.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # The company npm registry holds the @garage packages: set the repository variable NPM_REGISTRY_URL and the secret NPM_TOKEN.
+      - name: Point @garage packages at the company registry
+        run: |
+          echo "@garage:registry=${{ vars.NPM_REGISTRY_URL }}" >> ~/.npmrc
+          echo "@garage-teams:registry=${{ vars.NPM_REGISTRY_URL }}" >> ~/.npmrc
+          echo "//${{ vars.NPM_REGISTRY_HOST }}/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+      - run: npx -y pnpm@12.26.0 install --frozen-lockfile
+      - run: npx -y pnpm@12.26.0 run check

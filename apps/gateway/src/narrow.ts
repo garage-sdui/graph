@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
+import { decodeJwt } from 'jose';
 
-/** Swaps the person's token for one that only one team's subgraph accepts, kept for a minute. */
+/** How long a token may be kept: a short while, and never past ten seconds before it runs out. */
+export function keepUntil(token: string, atMostMs: number, now = Date.now()): number {
+  const exp = Number(decodeJwt(token).exp ?? 0) * 1000;
+  return Math.min(now + atMostMs, exp - 10_000);
+}
+
+/** Swaps the person's token for one that only one team's subgraph accepts, kept for up to a minute. */
 export function createNarrow(identityUrl: string) {
   const cache = new Map<string, { token: string; until: number }>();
   return async function narrowFor(authorization: string, subgraph: string): Promise<string | undefined> {
@@ -16,7 +23,8 @@ export function createNarrow(identityUrl: string) {
       });
       if (!response.ok) return undefined;
       const { token } = (await response.json()) as { token: string };
-      cache.set(id, { token, until: Date.now() + 60_000 });
+      const until = keepUntil(token, 60_000);
+      if (until > Date.now()) cache.set(id, { token, until });
       if (cache.size > 5000) cache.clear();
       return token;
     } catch {

@@ -26,14 +26,14 @@ const router = routerGateway({ source, narrow, routerUrl, healthUrl, origins });
 
 const keys = createRemoteJWKSet(new URL(jwksUri), { cooldownDuration: 2000 });
 const good = new Map<string, { sub: string; until: number }>();
-/** Who a good token belongs to, or nothing for one that is wrong or has run out. Good ones are remembered for 30 seconds. */
+/** Who a good token belongs to, or nothing for one that is wrong or has run out. Good ones are remembered for up to 30 seconds, never past their end. */
 async function whoIs(header: string): Promise<string | undefined> {
   const hit = good.get(header);
   if (hit && hit.until > Date.now()) return hit.sub;
   try {
     const { payload } = await jwtVerify(header.replace(/^Bearer /, ''), keys, { issuer: 'garage-identity', audience: 'garage' });
     const sub = String(payload.sub ?? '');
-    good.set(header, { sub, until: Date.now() + 30_000 });
+    good.set(header, { sub, until: Math.min(Date.now() + 30_000, Number(payload.exp ?? 0) * 1000) });
     if (good.size > 5000) good.clear();
     return sub || undefined;
   } catch {

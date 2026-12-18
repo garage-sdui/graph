@@ -8,17 +8,22 @@ permissions:
   contents: read
 jobs:
   check:
+    # Skipped until the organisation has a company npm registry (the variable NPM_REGISTRY_URL).
+    if: ${{ vars.NPM_REGISTRY_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      # The company npm registry holds the @garage packages: set the repository variable NPM_REGISTRY_URL and the secret NPM_TOKEN.
+      # The company npm registry holds the @garage packages. Set the repository (or organisation) variable
+      # NPM_REGISTRY_URL, for example https://npm.example.com/, and the secret NPM_TOKEN. This replaces the
+      # repo's own .npmrc, which points at the local registry, and reads the lock file's addresses against it.
       - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
         run: |
-          echo "@garage:registry=${{ vars.NPM_REGISTRY_URL }}" >> ~/.npmrc
-          echo "@garage-teams:registry=${{ vars.NPM_REGISTRY_URL }}" >> ~/.npmrc
-          echo "//${{ vars.NPM_REGISTRY_HOST }}/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n@garage-teams:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
       - run: npx -y pnpm@12.26.0 install --frozen-lockfile
       - run: npx -y pnpm@12.26.0 run check

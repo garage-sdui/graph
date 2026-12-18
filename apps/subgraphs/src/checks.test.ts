@@ -22,7 +22,7 @@ const refuses = async (promise: Promise<void>) => {
 describe('checking a subgraph before it is published', () => {
   it('lets a team publish its own subgraph when it joins the rest and no screen would break', async () => {
     const graphs = await graphWith(['platform', 'type Query { me: String }']);
-    await expect(checkSubgraph(graphs, none, { name: 'team-things', ns: 'things' }, 'things', { sdl: link + things, url: 'http://things/graphql' })).resolves.toBeUndefined();
+    await expect(checkSubgraph(graphs, none, { name: 'team-things', ns: 'things' }, 'things', { sdl: link + things, url: 'http://things/graphql' })).resolves.toContain('item(id: ID!): Item');
   });
 
   it("does not let a team publish another team's subgraph, or the platform's", async () => {
@@ -34,7 +34,7 @@ describe('checking a subgraph before it is published', () => {
 
   it('lets the platform team publish any part of the graph', async () => {
     const graphs = await graphWith(['platform', 'type Query { me: String }']);
-    await expect(checkSubgraph(graphs, none, { name: 'team-platform', ns: '*' }, 'things', { sdl: link + things, url: 'http://things/graphql' })).resolves.toBeUndefined();
+    await expect(checkSubgraph(graphs, none, { name: 'team-platform', ns: '*' }, 'things', { sdl: link + things, url: 'http://things/graphql' })).resolves.toContain('item(id: ID!): Item');
   });
 
   it('refuses a schema that takes something away from the graph', async () => {

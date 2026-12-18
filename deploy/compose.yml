@@ -17,6 +17,8 @@ x-node: &node
   image: localhost:5001/garage/graph:${IMAGE_TAG:-dev}
   pull_policy: missing
   restart: unless-stopped
+  # Each service uses about 60-100 MB; the limit keeps one from taking the computer's memory.
+  mem_limit: 256m
 
 services:
   identity:
@@ -74,6 +76,7 @@ services:
   # Licensed under the Elastic License v2. No Apollo account or plan is used.
   router:
     restart: unless-stopped
+    mem_limit: 256m
     image: localhost:5001/garage/router:${IMAGE_TAG:-dev}
     pull_policy: missing
     command: ["-c", "/dist/config/router.yaml", "-s", "/graph/supergraph.graphql", "--hot-reload"]

@@ -10,6 +10,8 @@
 x-dev: &dev
   user: root
   environment: { NODE_ENV: development }
+  # The compiler watching next to the service needs room too.
+  mem_limit: 768m
 
 services:
   identity:

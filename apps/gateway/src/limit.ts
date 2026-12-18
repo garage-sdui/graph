@@ -8,9 +8,9 @@ export function createLimiter(perMinute: number, now: () => number = Date.now) {
     for (const [key, times] of hits) if ((times[times.length - 1] ?? 0) < cutoff) hits.delete(key);
   }, 30_000).unref();
   return {
-    /** True when the request may go on. */
-    allow(authorization: string | undefined, address: string | undefined): boolean {
-      const key = authorization ? createHash('sha256').update(authorization).digest('hex').slice(0, 16) : `ip:${address ?? '?'}`;
+    /** True when the request may go on. `who` names a signed-in person (sub:<id>); without it the address counts. */
+    allow(who: string | undefined, address: string | undefined): boolean {
+      const key = who ? createHash('sha256').update(who).digest('hex').slice(0, 16) : `ip:${address ?? '?'}`;
       const t = now();
       const recent = (hits.get(key) ?? []).filter((time) => time > t - 60_000);
       if (recent.length >= perMinute) {

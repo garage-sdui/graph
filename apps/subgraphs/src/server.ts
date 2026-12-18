@@ -101,10 +101,13 @@ registryApi.get('/graph', handle(async () => {
 }));
 registryApi.get('/graph/:name/history', handle(async (req) => registry.docHistory('graph', String(req.params.name))));
 
-/** A team asks before it publishes: the same checks, and nothing is written. */
+/**
+ * A team asks before it publishes: the same checks, and nothing is written. The answer carries the public graph
+ * as it would be, so the team's new screens can be checked against the fields its schema adds.
+ */
 registryApi.post('/graph/:name/check', handle(async (req) => {
-  await checkSubgraph(graphs, screenImpact, (req as Authed).who, String(req.params.name), docOf(req));
-  return { ok: true, problems: [] };
+  const publicSdl = await checkSubgraph(graphs, screenImpact, (req as Authed).who, String(req.params.name), docOf(req));
+  return { ok: true, problems: [], publicSdl };
 }));
 
 /** A team publishes its schema: it must join the others and add only, and every screen version still in use must still work. */

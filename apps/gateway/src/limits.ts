@@ -13,6 +13,9 @@ export function limitsRule({ maxDepth = 12, maxFields = 400, maxAliases = 20 } =
       if (!set) return 0;
       let deepest = 0;
       for (const s of set.selections) {
+        // Past the limit the query is refused anyway. Stopping here also bounds the work: a fragment is walked
+        // again at every spread, so fragments that each spread the next one twice would otherwise cost 2^n.
+        if (fields > maxFields) return deepest;
         if (s.kind === Kind.FIELD) {
           fields += 1;
           if (s.alias) aliases += 1;

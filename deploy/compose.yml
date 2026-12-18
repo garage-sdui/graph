@@ -1,0 +1,97 @@
+# What the graph repo runs: who people are (a stand-in for the company's identity provider), the feature flags,
+# the subgraph registry, the gateway and the Apollo Router behind it.
+# The stack repo merges this file with every other repo's deploy/compose.yml. Nothing here uses a relative path.
+x-env: &common
+  NODE_ENV: production
+  IDENTITY_JWKS_URL: http://identity:5430/jwks.json
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+  # Spans go here. Without it, ids still flow and show in the logs, but nothing is collected.
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+  # What to print about the calls services make to each other (graphql, http or all).
+  GARAGE_DEBUG: "${GARAGE_DEBUG:-}"
+  GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}"
+
+x-node: &node
+  image: localhost:5001/garage/graph:${IMAGE_TAG:-dev}
+  pull_policy: missing
+  restart: unless-stopped
+
+services:
+  identity:
+    <<: *node
+    command: node apps/identity-stub/dist/server.js
+    environment: { PORT: "5430", TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}", EXCHANGE_SECRET: "${EXCHANGE_SECRET:-local-exchange-secret}" }
+    ports: ["127.0.0.1:5430:5430"]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5430/health", interval: 20s, start_interval: 2s, start_period: 10s }
+
+  flags:
+    <<: *node
+    command: node apps/flags/dist/server.js
+    environment: { PORT: "5420", FLAGS_FILE: /data/flags.json, SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430" }
+    volumes: [flags-data:/data]
+    ports: ["127.0.0.1:5420:5420"]
+    depends_on: { identity: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5420/health", interval: 20s, start_interval: 2s, start_period: 10s }
+
+  # The subgraph registry: which subgraphs make up the graph, and the checks before one changes.
+  subgraphs:
+    <<: *node
+    command: node apps/subgraphs/dist/server.js
+    environment:
+      <<: *common
+      PORT: "5405"
+      DYNAMODB_TABLE: garage-graph
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+      IDENTITY_URL: http://identity:5430
+      SCREEN_IMPACT_URL: http://screens:5410/internal/graph-impact
+      TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}"
+    ports: ["127.0.0.1:5405:5405"]
+    depends_on: { dynamodb: { condition: service_started }, identity: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5405/ready", interval: 20s, start_interval: 2s, start_period: 30s, retries: 20 }
+
+  gateway:
+    <<: *node
+    environment:
+      <<: *common
+      PORT: "5400"
+      EXCHANGE_SECRET: "${EXCHANGE_SECRET:-local-exchange-secret}"
+      # Requests a minute for one person. Raised only to measure the gateway under load.
+      RATE_LIMIT: "${RATE_LIMIT:-240}"
+      SUPERGRAPH_URL: http://subgraphs:5405/supergraph.graphql
+      SUPERGRAPH_FILE: /data/supergraph.graphql
+      CORS_ORIGINS: "http://127.0.0.1:5250,http://localhost:5250"
+      ROUTER_URL: http://router:4000/graphql
+      ROUTER_HEALTH_URL: http://router:8088/health
+    command: node apps/gateway/dist/server.js
+    volumes: [gateway-data:/data]
+    ports: ["127.0.0.1:5400:5400"]
+    depends_on: { subgraphs: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5400/health", interval: 20s, start_interval: 2s, start_period: 20s, retries: 40 }
+
+  # Apollo Router: joins the subgraphs behind the gateway, which is the only one that calls it.
+  # Licensed under the Elastic License v2. No Apollo account or plan is used.
+  router:
+    restart: unless-stopped
+    image: localhost:5001/garage/router:${IMAGE_TAG:-dev}
+    pull_policy: missing
+    command: ["-c", "/dist/config/router.yaml", "-s", "/graph/supergraph.graphql", "--hot-reload"]
+    environment:
+      APOLLO_TELEMETRY_DISABLED: "true"
+      # Where spans go. The router refuses to start if the usual OTEL_… variable is set.
+      ROUTER_TRACES_ENDPOINT: http://jaeger:4318
+    volumes:
+      # The combined schema, written by the gateway.
+      - gateway-data:/graph:ro
+    depends_on: { gateway: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8088 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 20s
+      start_interval: 2s
+      start_period: 20s
+      retries: 20
+
+volumes:
+  flags-data:
+  gateway-data:

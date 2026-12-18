@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # One image for the platform's Node services (gateway, subgraph registry, identity, flags);
 # the compose file in the stack repo runs it with a different command each time.
 FROM node:24-alpine

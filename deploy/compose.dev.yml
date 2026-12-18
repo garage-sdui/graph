@@ -1,0 +1,41 @@
+# Live changes for the graph repo: the stack's `dev` and `debug` commands lay this file over deploy/compose.yml.
+# Save a file under src/ and it is compiled in the container (tsc --watch) and the service restarts with it
+# (node --watch). No image to build. It runs compiled code, as in production, so modules load the same way.
+#
+#   ${REPO_GRAPH}        where this repo is on the computer (the stack sets it)
+#   ${GARAGE_INSPECT}    empty, or --inspect=0.0.0.0:9229 under `debug`
+#
+# Under `debug` each service's debugger is on its own port plus 4000 (the gateway's 5400 → 9400).
+# The Apollo Router is a program from Apollo, not ours: it runs as it is.
+x-dev: &dev
+  user: root
+  environment: { NODE_ENV: development }
+
+services:
+  identity:
+    <<: *dev
+    working_dir: /repo/apps/identity-stub
+    command: sh -c "/repo/node_modules/.bin/tsc -p tsconfig.json --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/server.js"
+    ports: ["127.0.0.1:9430:9229"]
+    develop: { watch: [{ action: sync, path: "${REPO_GRAPH}/apps/identity-stub/src", target: /repo/apps/identity-stub/src }] }
+
+  flags:
+    <<: *dev
+    working_dir: /repo/apps/flags
+    command: sh -c "/repo/node_modules/.bin/tsc -p tsconfig.json --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/server.js"
+    ports: ["127.0.0.1:9420:9229"]
+    develop: { watch: [{ action: sync, path: "${REPO_GRAPH}/apps/flags/src", target: /repo/apps/flags/src }] }
+
+  subgraphs:
+    <<: *dev
+    working_dir: /repo/apps/subgraphs
+    command: sh -c "/repo/node_modules/.bin/tsc -p tsconfig.json --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/server.js"
+    ports: ["127.0.0.1:9405:9229"]
+    develop: { watch: [{ action: sync, path: "${REPO_GRAPH}/apps/subgraphs/src", target: /repo/apps/subgraphs/src }] }
+
+  gateway:
+    <<: *dev
+    working_dir: /repo/apps/gateway
+    command: sh -c "/repo/node_modules/.bin/tsc -p tsconfig.json --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/server.js"
+    ports: ["127.0.0.1:9400:9229"]
+    develop: { watch: [{ action: sync, path: "${REPO_GRAPH}/apps/gateway/src", target: /repo/apps/gateway/src }] }

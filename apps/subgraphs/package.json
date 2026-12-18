@@ -1,0 +1,12 @@
+{
+  "name": "@garage/subgraphs",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": { "build": "tsc -p tsconfig.json", "start": "node dist/server.js", "dev": "tsx watch src/server.ts", "test": "vitest run --passWithNoTests" },
+  "dependencies": {
+    "@garage/screen-schema": "^0.1.0", "@garage/registry": "^0.1.0", "@garage/subgraph-kit": "^0.1.0",
+    "@apollo/composition": "catalog:", "express": "catalog:", "graphql": "catalog:", "pino": "catalog:"
+  },
+  "devDependencies": { "typescript": "catalog:", "tsx": "catalog:", "vitest": "catalog:", "@types/node": "catalog:", "@types/express": "catalog:" }
+}

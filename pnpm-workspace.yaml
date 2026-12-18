@@ -1,0 +1,72 @@
+packages:
+  - apps/*
+nodeLinker: hoisted
+catalog:
+  typescript: ^5.9.3
+  zod: ^4.1.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  next: 16.5.2
+  tailwindcss: ^4.3.5
+  '@tailwindcss/postcss': ^4.3.5
+  express: ^5.1.0
+  '@apollo/server': ^6.0.0
+  '@apollo/subgraph': 2.17.1
+  '@as-integrations/express5': ^2.0.0
+  graphql: ^17.0.0
+  '@apollo/composition': 2.14.5
+  jose: ^6.1.0
+  ajv: ^8.17.1
+  '@opentelemetry/api': ^1.9.0
+  '@opentelemetry/core': ^2.0.0
+  '@opentelemetry/sdk-trace-base': ^2.0.0
+  '@opentelemetry/exporter-trace-otlp-http': ^0.200.0
+  '@opentelemetry/resources': ^2.0.0
+  tsx: ^4.20.0
+  vitest: ^3.2.0
+  '@types/node': ^24.0.0
+  '@types/express': ^5.0.0
+  '@types/react': ^19.2.0
+  '@types/react-dom': ^19.2.0
+  '@aws-sdk/client-dynamodb': ^3.900.0
+  '@aws-sdk/lib-dynamodb': ^3.900.0
+  '@openfeature/server-sdk': ^1.20.0
+  '@openfeature/ofrep-provider': ^0.2.5
+  pino: ^9.9.0
+catalogs:
+  # The phone app follows the versions its Expo SDK expects. React Native needs this exact React.
+  mobile:
+    '@expo/metro-runtime': 58.0.19
+    expo: 58.1.2
+    expo-status-bar: 58.0.6
+    expo-secure-store: 58.0.4
+    '@react-native-async-storage/async-storage': 2.2.0
+    react: 19.3.0
+    react-dom: 19.3.0
+    react-native: 0.88.2
+    react-native-safe-area-context: 5.11.1
+    react-native-web: 0.21.4
+  # Ranges for peers, so web (React 19.3.1) and mobile (19.3.0) can share packages.
+  peers:
+    react: ^19.3.0
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@apollo/protobufjs': false
+  unrs-resolver: false
+  protobufjs: false
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - next@16.5.2
+  - '@garage/design-tokens@0.1.0'
+  - '@garage/registry@0.1.0'
+  - '@garage/screen-schema@0.1.0'
+  - '@garage/subgraph-kit@0.1.0'

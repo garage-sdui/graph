@@ -1,0 +1,45 @@
+# Apollo Router, behind the edge (apps/gateway). It has no published port and nothing here needs a license:
+# it plans each query, calls the subgraphs, and rhai/main.rhai gives each team's subgraph its own token.
+supergraph:
+  listen: 0.0.0.0:4000
+  path: /graphql
+  introspection: false
+homepage: { enabled: false }
+sandbox: { enabled: false }
+health_check: { enabled: true, listen: "0.0.0.0:8088", path: /health }
+
+# Nothing is passed on to a subgraph unless it is listed. A rule for one subgraph is added to the rule for all.
+headers:
+  all:
+    request:
+      operations:
+        - propagate: { named: idempotency-key }
+  subgraphs:
+    platform:
+      request:
+        operations:
+          # The screen service acts for the person, so it gets the person's own token.
+          - propagate: { named: authorization }
+          - propagate: { named: x-garage-inner }
+
+# The router hides what a subgraph said unless told not to; apps need the codes. The edge then takes out the
+# subgraph's name and rewrites what the router says about a subgraph that did not answer.
+include_subgraph_errors:
+  all: true
+
+# A screen is one call to the platform subgraph, inside which the screen's own query comes back through here. So:
+# a team gets 5 seconds; the screen service waits 7 for its query; the platform gets 8, and a whole request 9.
+traffic_shaping:
+  router: { timeout: 9s }
+  all: { timeout: 5s, deduplicate_query: false }
+  subgraphs:
+    platform: { timeout: 8s, deduplicate_query: false }
+
+rhai: { scripts: /dist/rhai, main: main.rhai }
+
+telemetry:
+  exporters:
+    tracing:
+      common: { service_name: router }
+      propagation: { trace_context: true }
+      otlp: { enabled: true, protocol: http, endpoint: "${env.ROUTER_TRACES_ENDPOINT:-http://jaeger:4318}" }

@@ -1,0 +1,6 @@
+{
+  "name": "@garage/identity-stub", "version": "0.1.0", "type": "module", "private": true,
+  "scripts": { "build": "tsc -p tsconfig.json", "start": "node dist/server.js", "dev": "tsx watch src/server.ts", "test": "vitest run --passWithNoTests" },
+  "dependencies": { "express": "catalog:", "jose": "catalog:" },
+  "devDependencies": { "typescript": "catalog:", "tsx": "catalog:", "vitest": "catalog:", "@types/node": "catalog:", "@types/express": "catalog:" }
+}

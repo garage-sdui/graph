@@ -23,7 +23,7 @@ jobs:
         env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
         run: |
           host="${NPM_REGISTRY_URL#*://}"
-          printf '@garage:registry=%s\n@garage-teams:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
-            "$NPM_REGISTRY_URL" "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
       - run: npx -y pnpm@12.26.0 install --frozen-lockfile
       - run: npx -y pnpm@12.26.0 run check

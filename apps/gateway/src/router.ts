@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { buildSchema, GraphQLError, parse, validate, type DocumentNode } from 'graphql';
 import { adapt, missedSubgraph, ownershipOf, UNAVAILABLE, type Answer, type Ownership } from './errors.js';
 import { limitsRule } from './limits.js';
+import { createPersistedStore, resolvePersisted, type Resolved } from './persisted.js';
 import type { Narrow } from './narrow.js';
 import { say } from './say.js';
 import type { SchemaSource } from './schema-file.js';
@@ -25,6 +26,8 @@ export function routerGateway({ source, narrow, routerUrl, healthUrl, origins }:
     if (read?.text !== text) read = { text, ownership: ownershipOf(text) };
     return read.ownership;
   };
+
+  const persistedQueries = createPersistedStore();
 
   // Only the limit rule runs here, so any schema will do; the router checks the query against the real one.
   const anySchema = buildSchema('type Query { any: Boolean }');
@@ -63,6 +66,11 @@ export function routerGateway({ source, narrow, routerUrl, healthUrl, origins }:
       return failed(res, 400, 'POST body sent invalid JSON.', 'BAD_REQUEST');
     }
 
+    // A query sent by its hash is looked up (or asked for) first; from here on it is handled like any other.
+    const persisted: Resolved = resolvePersisted(params, persistedQueries);
+    if (persisted.kind === 'reply') return send(res, persisted.status, persisted.body);
+    if (persisted.kind === 'query') params.query = persisted.query;
+
     let document: DocumentNode | undefined;
     if (typeof params.query === 'string') {
       try {
@@ -72,6 +80,23 @@ export function routerGateway({ source, narrow, routerUrl, healthUrl, origins }:
       }
       const tooBig = validate(anySchema, document, [limitsRule()]);
       if (tooBig.length > 0) return send(res, 200, { errors: tooBig.map((e) => e.toJSON()) });
+      // Only a query that parsed and passed the size limits is kept.
+      if (persisted.kind === 'query' && persisted.register) persistedQueries.set(persisted.hash, persisted.query);
+    }
+
+    // The router knows nothing of hashes: it is sent the plain query, as a POST, whichever way it came in.
+    let method = req.method!;
+    let search = url.search;
+    if (persisted.kind === 'query') {
+      let variables: unknown = params.variables;
+      try {
+        if (typeof variables === 'string') variables = JSON.parse(variables) as unknown;
+      } catch {
+        return failed(res, 400, 'The variables are not valid JSON.', 'BAD_REQUEST');
+      }
+      method = 'POST';
+      search = '';
+      body = JSON.stringify({ query: persisted.query, ...(variables !== undefined && { variables }), ...(typeof params.operationName === 'string' && { operationName: params.operationName }) });
     }
 
     const owners = ownership();
@@ -92,7 +117,7 @@ export function routerGateway({ source, narrow, routerUrl, healthUrl, origins }:
     let status: number;
     let answer: Answer;
     try {
-      const response = await fetch(`${routerUrl}${url.search}`, { method: req.method!, headers, ...(body !== undefined && { body }), signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(`${routerUrl}${search}`, { method, headers, ...(body !== undefined && { body }), signal: AbortSignal.timeout(10_000) });
       status = response.status;
       answer = (await response.json()) as Answer;
     } catch (error) {

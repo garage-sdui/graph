@@ -67,6 +67,6 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-x64-msvc@16.5.2'
   - next@16.5.2
   - '@garage/design-tokens@0.1.0'
-  - '@garage/registry@0.1.0'
-  - '@garage/screen-schema@0.1.0'
+  - '@garage/registry@0.1.0 || 0.5.0'
+  - '@garage/screen-schema@0.1.0 || 0.6.0'
   - '@garage/subgraph-kit@0.1.0'

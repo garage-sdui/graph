@@ -12,7 +12,7 @@
   "dependencies": {
     "graphql": "catalog:",
     "jose": "catalog:",
-    "@garage/subgraph-kit": "^0.1.0"
+    "@garage/subgraph-kit": "^0.1.2"
   },
   "devDependencies": {
     "typescript": "catalog:",

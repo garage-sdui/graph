@@ -8,7 +8,7 @@ const actor = { by: 'test', namespace: '*' };
 const none = async () => [];
 
 async function graphWith(...subgraphs: [string, string][]) {
-  const registry = new Registry(new MemoryBackend(), async () => ({ knownFlags: new Set<string>(), teamComponents: [] }));
+  const registry = new Registry(new MemoryBackend(), async () => ({ knownFlags: new Set<string>() }));
   for (const [name, sdl] of subgraphs) await registry.putDoc('graph', name, { sdl: link + sdl, url: `http://${name}/graphql` }, actor);
   return createGraphCache(registry);
 }

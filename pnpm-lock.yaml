@@ -249,8 +249,8 @@ importers:
   apps/gateway:
     dependencies:
       '@garage/subgraph-kit':
-        specifier: ^0.1.0
-        version: 0.1.0(supports-color@7.2.0)
+        specifier: ^0.1.2
+        version: 0.1.2(supports-color@7.2.0)
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
@@ -302,14 +302,14 @@ importers:
         specifier: 'catalog:'
         version: 2.14.5(graphql@17.1.0)
       '@garage/registry':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.5.0
+        version: 0.5.0
       '@garage/screen-schema':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.6.0
+        version: 0.6.0
       '@garage/subgraph-kit':
-        specifier: ^0.1.0
-        version: 0.1.0(supports-color@7.2.0)
+        specifier: ^0.1.2
+        version: 0.1.2(supports-color@7.2.0)
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@7.2.0)
@@ -696,17 +696,20 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@garage/contracts@0.2.3':
+    resolution: {integrity: sha512-U4A4QhxPKConivFbi6+vjPA2RS2ppmPUuqUsklIJGteyrm7Co9b/ry7ZJO27wDwP/TSQluNSfI0sdDRPmZRcbA==}
+
   '@garage/design-tokens@0.1.0':
     resolution: {integrity: sha512-vEcnXVEq6wEXUmxwZLfvAmgkWizP8ky4Fid9+hoNdSVsfBttVfpW6pBIjkZoe1zK5mC03t1M5iT+PkOQwkpRmA==}
 
-  '@garage/registry@0.1.0':
-    resolution: {integrity: sha512-kU8F3Ifuh0v1g2ngzWa/z+zw9J3qmJovLGLwDimY2q9/1q+6vUa/k3Ilz5EIxsRMtDxGH4t12qjU9D1s8Bb8HQ==}
+  '@garage/registry@0.5.0':
+    resolution: {integrity: sha512-SHybVFqg/+TyuxCnltlkJLNJ7t3rkWi+C4KKYOxqEAvUg9IPuxcZ2RpNumQHyNXybDt6zw3N0HUahS2ZRmV4fw==}
 
-  '@garage/screen-schema@0.1.0':
-    resolution: {integrity: sha512-AhICFE8S25qyMdfrNv8DrDiS3mcEUgjsOHRz3z0544R61jTVGosFp199uufte+C8yTgNbc2art3PoIpS7GHLww==}
+  '@garage/screen-schema@0.6.0':
+    resolution: {integrity: sha512-OPVVf104dVXHBa3GxG2pbv9nIYOfncMyhV726Cof92eiQ48zSI+n5yYSHh41qIFgvS82hLs76r9JllkzVEbawQ==}
 
-  '@garage/subgraph-kit@0.1.0':
-    resolution: {integrity: sha512-At0X3BfH+wKMGkE6Nakreh2+RaPuHeMWyhBlVlMAhY2fji1IcYiscU65cPQU1TJ8FHp7ZkXqYylknoOJ35WYsA==}
+  '@garage/subgraph-kit@0.1.2':
+    resolution: {integrity: sha512-TD1Uj04xHHtk15E1tqZwWcC0HLQf7rHkH765d8A7/O8Wpup2b34tbAH+HaAefXz7nERC5wj7vpAkULu1cC5jGw==}
 
   '@graphql-tools/merge@10.0.10':
     resolution: {integrity: sha512-xtdL8VCbZGbnn2WsYFitkWi1xrnbVpCysovjaUCnZhR3j8pCiQ1KCMdDn8z9lOk+dzCJZpPlAvHr2kICvJ661Q==}
@@ -2313,20 +2316,23 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@garage/contracts@0.2.3': {}
+
   '@garage/design-tokens@0.1.0': {}
 
-  '@garage/registry@0.1.0':
+  '@garage/registry@0.5.0':
     dependencies:
       '@aws-sdk/client-dynamodb': 3.1192.0
       '@aws-sdk/lib-dynamodb': 3.1192.0(@aws-sdk/client-dynamodb@3.1192.0)
-      '@garage/screen-schema': 0.1.0
+      '@garage/screen-schema': 0.6.0
 
-  '@garage/screen-schema@0.1.0':
+  '@garage/screen-schema@0.6.0':
     dependencies:
+      '@garage/contracts': 0.2.3
       graphql: 17.1.0
       zod: 4.6.7
 
-  '@garage/subgraph-kit@0.1.0(supports-color@7.2.0)':
+  '@garage/subgraph-kit@0.1.2(supports-color@7.2.0)':
     dependencies:
       '@apollo/server': 6.0.0(graphql@17.1.0)(supports-color@7.2.0)
       '@apollo/subgraph': 2.17.1(graphql@17.1.0)

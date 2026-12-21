@@ -10,7 +10,7 @@ const jwksUrl = process.env.IDENTITY_JWKS_URL ?? 'http://identity:5430/jwks.json
 const identityUrl = process.env.IDENTITY_URL ?? 'http://identity:5430';
 const impactUrl = process.env.SCREEN_IMPACT_URL ?? 'http://screens:5410/internal/graph-impact';
 
-const registry = new Registry(await backendFromEnv(), async () => ({ knownFlags: new Set<string>(), teamComponents: [] }));
+const registry = new Registry(await backendFromEnv(), async () => ({ knownFlags: new Set<string>() }));
 const graphs = createGraphCache(registry);
 const verify = tokenVerifier(jwksUrl);
 
